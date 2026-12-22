@@ -1,0 +1,49 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-hub": {
+      "source": {
+        "source": "github",
+        "repo": "zorg-corp/ai-hub"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "core-workflow@ai-hub": true,
+    "go-stack@ai-hub": true,
+    "frontend-ts@ai-hub": true,
+    "time-tracking@ai-hub": true,
+    "context7@ai-hub": true
+  },
+  "subagentModels": {
+    "core-workflow:architect": "opus",
+    "core-workflow:reviewer": "opus",
+    "core-workflow:coder": "sonnet",
+    "core-workflow:tester": "sonnet",
+    "symfony-ddd:security-reviewer": "opus",
+    "go-stack:security-reviewer": "opus",
+    "frontend-ts:security-reviewer": "opus",
+    "ml-engineering:ml-infra-architect": "opus",
+    "ml-engineering:ml-ranking-scientist": "opus",
+    "ml-engineering:ml-data-engineer": "sonnet"
+  },
+  "permissions": {
+    "allow": [
+      "Read(docs/**)",
+      "Write(docs/**)",
+      "Edit(docs/**)",
+      "Read(.claude/**)",
+      "Read(.ai-workspace/**)",
+      "Write(.ai-workspace/**)",
+      "Edit(.ai-workspace/**)",
+      "mcp__plugin_context7_context7__*"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.*.local)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}

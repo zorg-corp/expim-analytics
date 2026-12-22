@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPIM Analytics</title>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="brand">
+<h1>EXPIM Analytics</h1>
+<p class="subtitle">Управленческая аналитика Ozon и Wildberries</p>
+</div>
+<form id="period-form" class="period-form" novalidate>
+<div class="field">
+<label for="period-from">С</label>
+<input id="period-from" data-field="from" type="date">
+</div>
+<div class="field">
+<label for="period-to">По</label>
+<input id="period-to" data-field="to" type="date">
+</div>
+<button type="submit">Показать</button>
+<p class="form-status" role="alert"></p>
+</form>
+</header>
+<main id="app">
+<p id="dashboard-error" class="global-error" role="alert" hidden></p>
+
+<section id="kpi-cards" class="kpi-grid" aria-label="Ключевые показатели">
+<article class="kpi">
+<span class="kpi-label">Выручка</span>
+<strong id="kpi-revenue" class="kpi-value">—</strong>
+</article>
+<article class="kpi">
+<span class="kpi-label">Себестоимость (FIFO)</span>
+<strong id="kpi-cogs" class="kpi-value">—</strong>
+</article>
+<article class="kpi">
+<span class="kpi-label">Расходы МП</span>
+<strong id="kpi-expenses" class="kpi-value">—</strong>
+</article>
+<article class="kpi kpi-accent">
+<span class="kpi-label">Чистая прибыль</span>
+<strong id="kpi-net-profit" class="kpi-value">—</strong>
+</article>
+<article class="kpi">
+<span class="kpi-label">Маржинальность</span>
+<strong id="kpi-margin" class="kpi-value">—</strong>
+</article>
+<article class="kpi">
+<span class="kpi-label">Стоимость товарных остатков</span>
+<strong id="kpi-inventory" class="kpi-value">—</strong>
+</article>
+</section>
+
+<section class="card">
+<h2>Разбивка по товарам</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Товар</th>
+<th class="num">Выручка</th>
+<th class="num">Себестоимость</th>
+<th class="num">Расходы</th>
+<th class="num">Прибыль</th>
+<th class="num">Маржинальность</th>
+<th class="num">Остаток</th>
+</tr>
+</thead>
+<tbody id="product-breakdown-body"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Разбивка по маркетплейсам</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Маркетплейс</th>
+<th class="num">Выручка</th>
+<th class="num">Себестоимость</th>
+<th class="num">Расходы</th>
+<th class="num">Прибыль</th>
+<th class="num">Маржинальность</th>
+</tr>
+</thead>
+<tbody id="marketplace-breakdown-body"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Структура расходов</h2>
+<div id="expense-structure" class="expense-structure"></div>
+</section>
+
+<section class="card">
+<h2>Остатки товаров <span id="inventory-as-of" class="muted"></span></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Товар</th>
+<th class="num">Количество</th>
+<th class="num">Стоимость</th>
+<th>Партии FIFO</th>
+</tr>
+</thead>
+<tbody id="inventory-body"></tbody>
+<tfoot>
+<tr>
+<th>Итого</th>
+<th id="inventory-total-qty" class="num"></th>
+<th id="inventory-total-value" class="num"></th>
+<th></th>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Журнал поступлений</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Дата</th>
+<th>Товар</th>
+<th class="num">Кол-во</th>
+<th class="num">Цена</th>
+<th class="num">Сумма</th>
+<th>Поставщик</th>
+<th class="num">Остаток</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="purchases-journal-body"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Журнал продаж</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Дата</th>
+<th>МП</th>
+<th>Товар</th>
+<th class="num">Кол-во</th>
+<th class="num">Цена</th>
+<th class="num">Выручка</th>
+<th class="num">Себестоимость</th>
+<th class="num">Расходы</th>
+<th class="num">Прибыль</th>
+<th class="num">Маржинальность</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="sales-journal-body"></tbody>
+</table>
+</div>
+</section>
+
+<div class="columns">
+<section class="card">
+<h2>Новое поступление</h2>
+<form id="purchase-form" class="stack" novalidate>
+<div class="field">
+<label for="purchase-product">Товар</label>
+<select id="purchase-product" data-field="product_id"></select>
+</div>
+<div class="field">
+<label for="purchase-qty">Количество, шт.</label>
+<input id="purchase-qty" data-field="qty" type="number" min="1" step="1" inputmode="numeric">
+</div>
+<div class="field">
+<label for="purchase-unit-cost">Цена за единицу, ₽</label>
+<input id="purchase-unit-cost" data-field="unit_cost_cents" data-money type="text" inputmode="decimal" placeholder="1 000,00">
+</div>
+<div class="field">
+<label for="purchase-date">Дата поступления</label>
+<input id="purchase-date" data-field="received_at" type="date">
+</div>
+<div class="field">
+<label for="purchase-supplier">Поставщик</label>
+<input id="purchase-supplier" type="text" maxlength="120">
+</div>
+<div class="field">
+<label for="purchase-document">Документ</label>
+<input id="purchase-document" type="text" maxlength="120">
+</div>
+<p class="form-status" role="alert"></p>
+<button type="submit">Добавить поступление</button>
+</form>
+</section>
+
+<section class="card">
+<h2>Новая продажа</h2>
+<form id="sale-form" class="stack" novalidate>
+<div class="field">
+<label for="sale-product">Товар</label>
+<select id="sale-product" data-field="product_id"></select>
+</div>
+<div class="field">
+<label for="sale-marketplace">Маркетплейс</label>
+<select id="sale-marketplace" data-field="marketplace">
+<option value="ozon">Ozon</option>
+<option value="wb">Wildberries</option>
+</select>
+</div>
+<div class="field">
+<label for="sale-qty">Количество, шт.</label>
+<input id="sale-qty" data-field="qty" type="number" min="1" step="1" inputmode="numeric">
+</div>
+<div class="field">
+<label for="sale-unit-price">Цена продажи, ₽</label>
+<input id="sale-unit-price" data-field="unit_price_cents" data-money type="text" inputmode="decimal" placeholder="1 500,00">
+</div>
+<div class="field">
+<label for="sale-date">Дата продажи</label>
+<input id="sale-date" data-field="sold_at" type="date">
+</div>
+<div class="field">
+<label for="sale-commission">Комиссия, ₽</label>
+<input id="sale-commission" data-field="commission_cents" data-money type="text" inputmode="decimal" placeholder="0,00">
+</div>
+<div class="field">
+<label for="sale-logistics">Логистика, ₽</label>
+<input id="sale-logistics" data-field="logistics_cents" data-money type="text" inputmode="decimal" placeholder="0,00">
+</div>
+<div class="field">
+<label for="sale-ads">Реклама, ₽</label>
+<input id="sale-ads" data-field="ads_cents" data-money type="text" inputmode="decimal" placeholder="0,00">
+</div>
+<p class="form-status" role="alert"></p>
+<button type="submit">Добавить продажу</button>
+</form>
+</section>
+</div>
+</main>
+</body>
+</html>
